@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Job Updates</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f8;
+        margin: 0;
+        padding: 0;
+    }
+    header {
+        background: #1e88e5;
+        color: white;
+        padding: 15px;
+        text-align: center;
+        font-size: 24px;
+    }
+    .container {
+        max-width: 1000px;
+        margin: auto;
+        padding: 20px;
+    }
+    .job-card {
+        background: white;
+        padding: 15px;
+        margin: 10px 0;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .job-card h3 {
+        margin: 0;
+        color: #1e88e5;
+    }
+    .job-card p {
+        margin: 5px 0;
+        color: #555;
+    }
+    .apply-btn {
+        display: inline-block;
+        padding: 8px 12px;
+        margin-top: 10px;
+        background: #43a047;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+    }
+    .apply-btn:hover {
+        background: #2e7d32;
+    }
+</style>
+</head>
+<body>
+
+<header>Daily Job Updates</header>
+<div class="container" id="job-list">
+    Loading jobs...
+</div>
+
+<script>
+// STEP 1: Put your Google Sheet ID here
+const sheetId = "1x_bOnKYwCaytPm1DojXdFbRhDhIWWx0DjXkRsKwgnDA"; // Example: 1AbCdEfGhIjKlMnOpQrStUvWxYz12345678
+const sheetName = "sheet1"; // Tab name in your Google Sheet
+
+// STEP 2: Build API URL (using opensheet service)
+const apiUrl = `https://opensheet.elk.sh/${sheetId}/${sheetName}`;
+
+// STEP 3: Fetch and Display Jobs
+fetch(apiUrl)
+  .then(response => response.json())
+  .then(data => {
+    const jobList = document.getElementById("job-list");
+    jobList.innerHTML = "";
+
+    data.forEach(job => {
+        const jobCard = document.createElement("div");
+        jobCard.className = "job-card";
+        jobCard.innerHTML = `
+            <h3>${job["Job Title"]}</h3>
+            <p><strong>Company:</strong> ${job["Company"]}</p>
+            <p><strong>Location:</strong> ${job["Location"]}</p>
+            <p><strong>Type:</strong> ${job["Job Type"]}</p>
+            <p><strong>Salary:</strong> ${job["Salary"]}</p>
+            <p><strong>Posted On:</strong> ${job["Posted On"]}</p>
+            <p>${job["Description"]}</p>
+            <a class="apply-btn" href="${job["Apply Link"]}" target="_blank">Apply Now</a>
+        `;
+        jobList.appendChild(jobCard);
+    });
+  })
+  .catch(error => {
+    document.getElementById("job-list").innerHTML = "❌ Error loading jobs.";
+    console.error(error);
+  });
+</script>
+
+</body>
+</html>
